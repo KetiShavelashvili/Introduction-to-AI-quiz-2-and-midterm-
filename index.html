@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Academic Transfer Planner - Computer Science</title>
+    <style>
+      /* ── Reset and Base ── */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Segoe UI", Roboto, system-ui, sans-serif;
+        background: #f0f4f9;
+        padding: 30px 20px;
+        display: flex;
+        justify-content: center;
+      }
+
+      .container {
+        max-width: 1150px;
+        width: 100%;
+        background: #ffffff;
+        border-radius: 28px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+        padding: 40px 35px;
+        transition: 0.2s;
+      }
+
+      h1 {
+        font-size: 28px;
+        font-weight: 600;
+        color: #0b2b4a;
+        letter-spacing: -0.3px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        border-bottom: 2px solid #e9eef3;
+        padding-bottom: 18px;
+        margin-bottom: 28px;
+      }
+
+      h1 small {
+        font-weight: 400;
+        font-size: 18px;
+        color: #3e6a8c;
+        margin-left: 8px;
+        background: #eef4fa;
+        padding: 2px 16px;
+        border-radius: 40px;
+      }
+
+      .program-badge {
+        display: inline-block;
+        background: #0b2b4a;
+        color: white;
+        font-weight: 500;
+        font-size: 18px;
+        padding: 8px 28px;
+        border-radius: 40px;
+        margin-bottom: 28px;
+        letter-spacing: 0.3px;
+      }
+
+      .program-badge span {
+        font-weight: 300;
+        opacity: 0.8;
+      }
+
+      /* ── Table ── */
+      .table-wrap {
+        overflow-x: auto;
+        border-radius: 16px;
+        border: 1px solid #e2e9f0;
+        margin: 24px 0 30px 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+      }
+
+      th {
+        background: #eef4fa;
+        color: #1a3d5c;
+        font-weight: 600;
+        padding: 14px 18px;
+        text-align: left;
+        border-bottom: 2px solid #d0dce8;
+      }
+
+      td {
+        padding: 12px 18px;
+        border-bottom: 1px solid #eaeef3;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      /* ── Status with colored circles ── */
+      .status-indicator {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 500;
+      }
+
+      .circle {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        border: 2px solid rgba(0, 0, 0, 0.08);
+      }
+
+      .circle-passed {
+        background: #22c55e;
+      }
+      .circle-failed {
+        background: #ef4444;
+      }
+      .circle-added {
+        background: #3b82f6;
+      }
+
+      .status-passed {
+        color: #15803d;
+      }
+      .status-failed {
+        color: #dc2626;
+      }
+      .status-added {
+        color: #2563eb;
+      }
+
+      /* ── Controls ── */
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 18px 28px;
+        background: #f8faff;
+        padding: 18px 24px;
+        border-radius: 18px;
+        margin: 18px 0 22px 0;
+        border: 1px solid #e2e9f0;
+      }
+
+      .controls label {
+        font-weight: 500;
+        color: #1f3f5c;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .controls select {
+        padding: 10px 18px;
+        border-radius: 40px;
+        border: 1px solid #cad6e2;
+        background: white;
+        font-size: 15px;
+        font-weight: 500;
+        color: #0b2b4a;
+        min-width: 300px;
+        outline: none;
+        transition: 0.2s;
+        cursor: pointer;
+      }
+
+      .controls select:focus {
+        border-color: #2b6a9e;
+        box-shadow: 0 0 0 3px rgba(43, 106, 158, 0.15);
+      }
+
+      .btn-transfer {
+        background: #0b2b4a;
+        color: white;
+        border: none;
+        padding: 10px 40px;
+        border-radius: 40px;
+        font-weight: 600;
+        font-size: 16px;
+        cursor: pointer;
+        transition: 0.2s;
+        letter-spacing: 0.3px;
+        margin-left: auto;
+        box-shadow: 0 4px 12px rgba(11, 43, 74, 0.15);
+      }
+
+      .btn-transfer:hover {
+        background: #1a4063;
+        transform: scale(1.02);
+        box-shadow: 0 6px 18px rgba(11, 43, 74, 0.2);
+      }
+
+      .btn-transfer:active {
+        transform: scale(0.97);
+      }
+
+      /* ── Equivalency result ── */
+      .result-area {
+        margin-top: 30px;
+        display: none; /* hidden until Transfer is clicked */
+      }
+
+      .result-area.visible {
+        display: block;
+      }
+
+      .result-area h2 {
+        font-size: 21px;
+        font-weight: 600;
+        color: #0b2b4a;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .result-area h2 span {
+        background: #eef4fa;
+        font-weight: 400;
+        font-size: 16px;
+        padding: 2px 16px;
+        border-radius: 40px;
+        color: #1f4b6e;
+      }
+
+      .no-result {
+        color: #5b6f82;
+        background: #f2f6fb;
+        padding: 20px 24px;
+        border-radius: 16px;
+        font-size: 15px;
+        border: 1px dashed #bccddb;
+      }
+
+      .equiv-table th:first-child {
+        width: 48%;
+      }
+      .equiv-table th:last-child {
+        width: 52%;
+      }
+
+      .na-badge {
+        color: #8a5a3a;
+        font-weight: 500;
+        background: #fef3e8;
+        padding: 2px 12px;
+        border-radius: 20px;
+        display: inline-block;
+      }
+
+      .equiv-match {
+        color: #15803d;
+        font-weight: 500;
+      }
+
+      /* ── Legend ── */
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px 28px;
+        margin: 6px 0 18px 0;
+        padding: 12px 18px;
+        background: #fafcff;
+        border-radius: 12px;
+        border: 1px solid #e9eef3;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        color: #1f3f5c;
+      }
+
+      .legend-item .circle {
+        width: 14px;
+        height: 14px;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+      }
+
+      /* ── Responsive ── */
+      @media (max-width: 700px) {
+        .container {
+          padding: 22px 16px;
+        }
+        .controls {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .btn-transfer {
+          margin-left: 0;
+          width: 100%;
+          text-align: center;
+        }
+        .controls label {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        h1 {
+          font-size: 22px;
+        }
+        .legend {
+          gap: 10px 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>
+        📘 Academic Transfer Planner
+        <small>Midterm · AI</small>
+      </h1>
+
+      <!-- Requirement 2: Current program name clearly displayed -->
+      <div class="program-badge">
+        💻 Current program: <span>Computer Science</span>
+      </div>
+
+      <div class="legend">
+        <span class="legend-item">
+          <span class="circle circle-passed"></span> Passed
+        </span>
+        <span class="legend-item">
+          <span class="circle circle-failed"></span> Failed / Not passed
+        </span>
+        <span class="legend-item">
+          <span class="circle circle-added"></span> Additional course (passed)
+        </span>
+      </div>
+
+      <!-- Requirement 1: Course table with "course" and "passed" columns -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>📖 Course</th>
+              <th>✅ Passed</th>
+            </tr>
+          </thead>
+          <tbody id="courseTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Requirement 3: Dropdown with 3 programs (not current) -->
+      <div class="controls">
+        <label>
+          🎯 Target program
+          <select id="programSelect">
+            <option value="Computer Engineering">Computer Engineering</option>
+            <option value="Electrical and Electronics Engineering">
+              Electrical &amp; Electronics Engineering
+            </option>
+            <option value="Civil Engineering">Civil Engineering</option>
+            <option value="Mathematics">Mathematics</option>
+          </select>
+        </label>
+        <!-- Requirement 4: Transfer button -->
+        <button class="btn-transfer" id="transferBtn">🚀 Transfer</button>
+      </div>
+
+      <!-- Requirement 4: Equivalency table — hidden until button clicked -->
+      <div class="result-area" id="resultArea">
+        <h2>
+          🔄 Equivalency table →
+          <span id="targetLabel"></span>
+        </h2>
+        <div id="equivContainer"></div>
+      </div>
+    </div>
+
+    <script>
+      // ── Requirement 1: Courses from transcript (Argus) ──
+      // passed: true  = Yes  |  passed: false = No
+      const transcriptCourses = [
+        { name: "Academic Techniques (ENG)", passed: true, grade: 85.0 },
+        {
+          name: "Basics of Physics I (including Lab) (ENG)",
+          passed: true,
+          grade: 86.0,
+        },
+        { name: "Calculus I (ENG)", passed: true, grade: 97.0 },
+        { name: "Calculus II (ENG)", passed: false, grade: 49.0 },
+        {
+          name: "English Language Course C1-1 (ENG)",
+          passed: true,
+          grade: 91.0,
+        },
+        {
+          name: "English Language Course C1-2 (ENG)",
+          passed: true,
+          grade: 97.0,
+        },
+        {
+          name: "Introduction to General Chemistry (Including Lab) (ENG)",
+          passed: true,
+          grade: 87.0,
+        },
+        {
+          name: "Introduction to Linear Algebra (ENG)",
+          passed: true,
+          grade: 94.0,
+        },
+        {
+          name: "Introduction to Modern Thought I (ENG)",
+          passed: true,
+          grade: 88.0,
+        },
+      ];
+
+      // 5 additional courses from Computer Science program — always passed (Yes)
+      const extraCourses = [
+        { name: "Data Structures & Algorithms", passed: true, added: true },
+        { name: "Database Systems", passed: true, added: true },
+        { name: "Operating Systems", passed: true, added: true },
+        { name: "Computer Networks", passed: true, added: true },
+        { name: "Software Engineering", passed: true, added: true },
+      ];
+
+      const allCourses = [...transcriptCourses, ...extraCourses];
+
+      // ── Target program course lists ──
+      const programData = {
+        "Computer Engineering": [
+          "Programming Fundamentals",
+          "Data Structures & Algorithms",
+          "Computer Architecture",
+          "Operating Systems",
+          "Database Systems",
+          "Computer Networks",
+          "Software Engineering",
+          "Discrete Mathematics",
+          "Calculus I",
+          "Physics I",
+          "Linear Algebra",
+          "Object-Oriented Programming",
+          "Digital Logic Design",
+        ],
+        "Electrical and Electronics Engineering": [
+          "Circuit Analysis I",
+          "Circuit Analysis II",
+          "Electronics I",
+          "Signals & Systems",
+          "Calculus I",
+          "Calculus II",
+          "Physics I",
+          "Linear Algebra",
+          "Computer Programming",
+          "Chemistry for Engineers",
+          "Electromagnetic Theory",
+        ],
+        "Civil Engineering": [
+          "Engineering Mechanics",
+          "Strength of Materials",
+          "Fluid Mechanics",
+          "Structural Analysis",
+          "Calculus I",
+          "Calculus II",
+          "Physics I",
+          "Linear Algebra",
+          "Chemistry for Engineers",
+          "Engineering Drawing",
+          "Soil Mechanics",
+        ],
+        Mathematics: [
+          "Calculus I",
+          "Calculus II",
+          "Introduction to Linear Algebra",
+          "Discrete Mathematics",
+          "Abstract Algebra",
+          "Real Analysis",
+          "Probability & Statistics",
+          "Differential Equations",
+          "Numerical Methods",
+        ],
+      };
+
+      // ── Render course table (Requirement 1) ──
+      function renderCourseTable() {
+        const tbody = document.getElementById("courseTableBody");
+        tbody.innerHTML = "";
+        allCourses.forEach((c) => {
+          const tr = document.createElement("tr");
+          let statusText, circleClass, textClass;
+
+          if (c.passed) {
+            statusText = "Yes";
+            circleClass = c.added ? "circle-added" : "circle-passed";
+            textClass = c.added ? "status-added" : "status-passed";
+          } else {
+            statusText = "No";
+            circleClass = "circle-failed";
+            textClass = "status-failed";
+          }
+
+          const gradeDisplay =
+            c.grade !== undefined
+              ? ` <span style="color:#6b7f93;font-size:13px;">(${c.grade}%)</span>`
+              : "";
+
+          tr.innerHTML = `
+                <td>${c.name}${gradeDisplay}</td>
+                <td>
+                    <div class="status-indicator">
+                        <span class="circle ${circleClass}"></span>
+                        <span class="${textClass}">${statusText}</span>
+                    </div>
+                </td>`;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // ── Equivalency engine (Requirement 4) ──
+      function normalize(s) {
+        return s
+          .toLowerCase()
+          .replace(/\(.*?\)/g, "")
+          .replace(/[^a-z0-9 ]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function findEquivalent(sourceCourse, targetCourses) {
+        const srcNorm = normalize(sourceCourse);
+        const srcWords = new Set(
+          srcNorm.split(" ").filter((w) => w.length > 2),
+        );
+
+        // Short names: substring match
+        if (srcWords.size < 2) {
+          for (const target of targetCourses) {
+            const tNorm = normalize(target);
+            if (tNorm.includes(srcNorm) || srcNorm.includes(tNorm))
+              return target;
+          }
+          return null;
+        }
+
+        let bestMatch = null;
+        let bestScore = 0;
+
+        for (const target of targetCourses) {
+          const tNorm = normalize(target);
+          const tWords = new Set(tNorm.split(" ").filter((w) => w.length > 2));
+
+          const intersection = [...srcWords].filter((w) => tWords.has(w));
+          const union = new Set([...srcWords, ...tWords]);
+          let score = intersection.length / union.size;
+
+          // Boost for substring containment
+          if (tNorm.includes(srcNorm) || srcNorm.includes(tNorm)) {
+            score = Math.min(score + 0.25, 1.0);
+          }
+
+          if (score > bestScore) {
+            bestScore = score;
+            bestMatch = target;
+          }
+        }
+
+        return bestScore >= 0.25 ? bestMatch : null;
+      }
+
+      function computeEquivalency(targetProgramName) {
+        const targetCourses = programData[targetProgramName] || [];
+        return allCourses
+          .filter((c) => c.passed === true)
+          .map((c) => {
+            const equiv = findEquivalent(c.name, targetCourses);
+            return {
+              source: c.name,
+              target: equiv || "N/A",
+              isMatch: equiv !== null,
+            };
+          });
+      }
+
+      function renderEquivalency(targetProgramName) {
+        const container = document.getElementById("equivContainer");
+        const resultArea = document.getElementById("resultArea");
+        document.getElementById("targetLabel").textContent = targetProgramName;
+
+        const equivData = computeEquivalency(targetProgramName);
+        resultArea.classList.add("visible");
+
+        if (!equivData.length) {
+          container.innerHTML = `<div class="no-result">⚠️ No passed courses found.</div>`;
+          return;
+        }
+
+        let rows = "";
+        for (const row of equivData) {
+          const targetDisplay = row.isMatch
+            ? `<span class="equiv-match">${row.target}</span>`
+            : `<span class="na-badge">N/A</span>`;
+          rows += `<tr><td>${row.source}</td><td>${targetDisplay}</td></tr>`;
+        }
+
+        container.innerHTML = `
+            <div class="table-wrap equiv-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>📌 Your course (completed)</th>
+                            <th>🔗 Equivalent in ${targetProgramName}</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            </div>`;
+      }
+
+      // ── Init ──
+      document.addEventListener("DOMContentLoaded", () => {
+        renderCourseTable();
+
+        // Requirement 4: equivalency table appears ONLY on button click
+        document.getElementById("transferBtn").addEventListener("click", () => {
+          const selected = document.getElementById("programSelect").value;
+          renderEquivalency(selected);
+        });
+      });
+    </script>
+  </body>
+</html>
